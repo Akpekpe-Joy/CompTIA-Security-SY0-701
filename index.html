@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CompTIA Security+ SY0-701</title>
+    <!-- custom css -->
+    <link rel="stylesheet" href="style.css">
+    <!-- font family -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Candal&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    
+    <!-- fontawesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css">
+    
+</head>
+<body>
+    <div class="quiz_wrapper">
+        <div class="quiz_container" id="quiz">
+            <!-- Header -->
+            <div class="quiz_header">
+                <div class="security_icon">
+                    <img src="image/shield-lock.png" alt="Security">
+                </div>
+
+                <h2>CompTIA Security+ SY0-701</h2>
+                
+            </div>
+
+
+            <!-- Quiz body -->
+            <div class="quiz_body">
+                <!-- Question counter -->
+                <div class="question_meta">
+                    Question 1 of 100
+                </div>
+
+                <!-- Question -->
+                <div class="question_box">
+                    <div class="quote_mark">
+                        "
+                    </div>
+                    <h2 id="question">
+                        Question Text
+                    </h2>
+                </div>
+
+                <!-- Answers -->
+                <ul>
+                    <li><input type="radio" name="answer" id="a" class="answer">
+                        <label for="a" id="a_text">Answers</label>
+                    </li>
+                    <li><input type="radio" name="answer" id="b" class="answer">
+                        <label for="b" id="b_text">Answers</label>
+                    </li>
+                    <li><input type="radio" name="answer" id="c" class="answer">
+                        <label for="c" id="c_text">Answers</label>
+                    </li>
+                    <li><input type="radio" name="answer" id="d" class="answer">
+                        <label for="d" id="d_text">Answers</label>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+
+            <!-- Footer -->
+            <div class="quiz_footer">
+                <button type="button" id="prevBtn" class="previous_btn">
+                    <i class="fa-solid fa-arrow-left"></i>Previous
+                </button>
+                <button type="button" id="btn" class="next_btn">
+                    Next<i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+<script>
+
+    // Quiz Data
+
+    const quizData = [
+        {
+            question:"Your healthcare organization wants to deploy a web application that allows individuals to digitally report health emergencies. Which part of the CIA traid should their application developers focus on?",
+            a:"Confidentiality",
+            b:"Intergrity",
+            c:"Availability",
+            d:"Non-repudiation",
+            correct: "c",
+            multiple: false
+
+        },
+        {
+            question:"You are assigning permissions to a Human Resources shared folder based on the principle of leasst prviledge. Which element of the CIA trias doed this primarily protect?",
+            a:"Confidentiality",
+            b:"Intergrity",
+            c:"Availability",
+            d:"Non-repudiation",
+            correct: "a",
+            multiple: false
+
+        },
+        {
+            question:"What is the fundamental idea behind the Zero Trust security model?",
+            a:"Users only need to authenticate once per session.",
+            b:"The firewall alone protets the network perimeter.",
+            c:"Cloud service providers should never be trusted.",
+            d:"Assume the network may already be compromised.",
+            correct: "d",
+            multiple: false
+
+        }
+    ];
+
+
+
+
+
+    const quizBody = document.querySelector('.quiz_body');
+    const answerELs = document.querySelectorAll('.answer');
+    const question = document.getElementById('question');
+    const questionMeta = document.querySelector('.question_meta');
+    const aText = document.getElementById('a_text');
+    const bText = document.getElementById('b_text');
+    const cText = document.getElementById('c_text');
+    const dText = document.getElementById('d_text');
+    const nextBtn = document.getElementById('btn');
+    const prevBtn = document.getElementById('prevBtn');
+    const quizFooter = document.querySelector('.quiz_footer');
+
+
+    // Variables
+    let currentQuiz = 0;
+    // stores user answers 
+    const userAnswers = new Array(quizData.length).fill(null);
+
+    // Start Quiz
+    loadQuiz();
+
+
+    // Load Question
+    function loadQuiz(){
+        const current = quizData[currentQuiz];
+
+        // Clear Current Selection
+        answerELs.forEach(input => {
+            input.checked = false;
+        });
+
+
+        // Radio or checkBox
+        answerELs.forEach(input => {
+
+            if (current.multiple){
+                input.type = 'checkbox';
+            }else {
+                input.type = 'radio';
+            }
+        });
+
+        // Load Questions
+        question.textContent = current.question;
+
+        // load Answers
+        aText.textContent = current.a;
+        bText.textContent = current.b;
+        cText.textContent = current.c;
+        dText.textContent = current.d;
+
+
+        // Question Counter
+        questionMeta.textContent = `Question ${currentQuiz + 1} of ${quizData.length}`;
+
+        // Restore saved Answer
+        const savedAnswer = userAnswers[currentQuiz];
+        if(savedAnswer){
+            answerELs.forEach(input => {
+            if(savedAnswer.includes(input.id)){
+                input.checked = true;
+            }
+            });
+        }
+
+
+        // Prvious Button
+        if(currentQuiz === 0){
+            prevBtn.style.display = 'none';
+        }else{
+            prevBtn.style.display = 'inline-flex';
+        }
+
+
+        // Next / Finish Button
+        if(currentQuiz === quizData.length -1){
+            nextBtn.innerHTML = `Finish<i class="fa-solid fa-check"></i>`;
+        }else{
+            nextBtn.innerHTML = `Next<i class="fa-solid fa-arrow-right"></i>`;
+        }
+    }
+
+
+    // Get Selected Answers
+    function getSelected(){
+        return[...answerELs].filter( input => input.checked).map(input => input.id);
+    }
+
+
+    // Save Current Answer
+
+    function saveAnswer(){
+
+        const selected = getSelected();
+        if(selected.length === 0){
+            return false;
+        }
+
+        userAnswers[currentQuiz] = selected;
+        return true;
+    }
+
+
+    // Next Button
+    nextBtn.addEventListener("click", function (){
+
+        const answerSaved = saveAnswer();
+
+        // Require Answer
+        if(!answerSaved){
+            alert("Please Select an Answer.");
+            return;
+        }
+
+        // Go to next Question
+
+        if(currentQuiz < quizData.length - 1){
+            currentQuiz++;
+            loadQuiz();
+        }
+        // Finish Quiz
+        else{
+            showResults();
+        }
+    });
+
+    // Precious Button
+    prevBtn.addEventListener("click", function(){
+
+    // save any changes user made before going backwards
+
+    const selected = getSelected();
+    if(selected.length > 0){
+        userAnswers[currentQuiz] = selected;
+        }
+        if(currentQuiz > 0){
+            currentQuiz--;
+            loadQuiz();
+         }
+
+    });
+
+
+    // Check if Question is correct
+    function isQuestionCorrect(currentQuestion, selected){
+        if(!selected){
+            return false;
+        }
+        // Multiple Answers
+        if(currentQuestion.multiple){
+            return(selected.length === currentQuestion.correct.length && selected.every( answer => currentQuestion.correct.includes(answer))
+            );
+        }
+
+        // Single Answer
+        return(selected[0] === currentQuestion.correct);
+    }
+     
+
+    // Calculate Score
+    function calculateScore(){
+        let score = 0;
+
+        quizData.forEach((currentQuestion, index) => {
+            const selected = userAnswers[index];
+            if(isQuestionCorrect(currentQuestion, selected)){
+                score++;
+            }
+
+        });
+
+        return score;
+    }
+    // Completion Screen
+    function showResults(){
+        const score = calculateScore();
+        quizBody.innerHTML = `
+        <div class="result">
+            <div class="result_icon">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h2>Quiz Complete</h2>
+            <p>You scored <strong>${score}</strong> out of <strong>${quizData.length}</strong></p>
+            <div class="result_buttons">
+                <button type="button" class="view-score-btn" onclick="showReview()">
+                    <i class="fa-solid fa-list-check"></i>
+                    Review Answers
+                </button>
+                <button type="button" class="restart-btn" onclick="location.reload()">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    Take Quiz Again
+                </button>
+
+            </div>
+        </div>`;
+        quizFooter.style.display = "none";
+    }
+
+
+    // Review Answers
+
+    function showReview(){
+        let reviewHTML = `
+        <div class="review_page">
+            <div class="review_header">
+                <h2>Quiz Review</h2>
+                <p>Review your answers below.</p>
+            </div>`;
+
+            quizData.forEach((currentQuestion, index) =>{
+                const selected = userAnswers[index] || [];
+                const isCorrect = isQuestionCorrect(currentQuestion, selected);
+
+                reviewHTML +=`
+                <div class="review_question">
+                    <div class="review_question_number">
+                        Question ${index + 1}
+                    </div>
+                    <h3>${currentQuestion.question}</h3>`;
+
+
+
+                    const options = ["a", "b", "c", "d"];
+                    options.forEach(Option => {
+                        const optionText = currentQuestion[Option];
+                        const userSelected = selected.includes(Option);
+                        let correctAnswer;
+
+                        if(currentQuestion.multiple){
+                            correctAnswer = currentQuestion.correct.includes(Option);
+                            
+                        }else{
+                            correctAnswer = currentQuestion.correct === Option;
+                        }
+
+                        let symbol = "o";
+                        let answerClass = "";
+                        let indicator = "";
+
+                        // user selected
+                        if(userSelected){
+                            symbol ="●";
+                        }
+
+                        // user selected the correct answer
+                        if(userSelected && correctAnswer){
+                            answerClass ="review_correct_answer";
+                            
+                            indicator = `
+                            <span class="correct_label">
+                                ✓ Your Answer
+                            </span>`;
+                        }
+
+
+                        // correct answer but user did not select it
+                        else if(correctAnswer){
+                            answerClass = "review_correct_answer";
+
+                            indicator = `
+                            <span class="correct_label">
+                                ✓ Correct Answer
+                            </span>`;
+                        }
+
+                        // user selected wrong answer
+                        else if(userSelected){
+                            answerClass ="review_wrong_answer";
+
+                            indicator = `
+                            <span class="wrong_label">
+                                X Your Answer
+                            </span>`;
+
+                        }
+
+                        reviewHTML += `
+                        <div class="review_answer ${answerClass}">
+                            <div class="review_answer_left">
+                                <span class="review_symbol">
+                                    ${symbol}
+                                </span>
+                                <span>
+                                    ${optionText}
+                                </span>
+                            </div>
+                            ${indicator}
+
+                        </div>`;
+                    });
+
+
+                    // Correct / Incorrect
+
+                    reviewHTML += `
+                    <div class="review_result ${isCorrect ? "review_result_correct" : "review_result_wrong" }">
+                        ${isCorrect ? " ✓ Correct" : " X Incorrect"}
+                    </div>
+                </div>`;
+            });
+
+            reviewHTML += `
+            <div class="review_bottom">
+                <button type="button" class="restart-btn" onclick="location.reload()"> 
+                    <i class="fa-solid fa-rotate-right"></i>
+                    Take Quiz Again
+                </button>
+            </div>
+        </div>`;
+
+        quizBody.innerHTML = reviewHTML;
+    }
+
+   
+   
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
